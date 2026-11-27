@@ -57,6 +57,9 @@ manifest = json.load(open(_manifest_path, encoding="utf-8")) if os.path.exists(_
 
 # editorial pass: spelling, punctuation and logical fixes on the migrated copy
 pages = [content_fixes.apply(p) for p in pages]
+# a price alignment that matches nothing ships the wrong price while looking
+# like it was handled, so the build refuses to continue with a dead rule
+_price_rules = content_fixes.check_rules_fired()
 # after the corrections and before the tables are normalised: the
 # inserts add blocks, and tables.apply has to see the final set
 pages = [phrase_inserts.apply(p) for p in pages]
