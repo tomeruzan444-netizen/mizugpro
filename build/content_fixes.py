@@ -94,6 +94,10 @@ def fix_html(fragment, path):
 # ------------------------------------------------------------- page rules ----
 # Copy-paste leftovers: the אלעד page carries headings written for גן יבנה.
 HEADING_REWRITES = {
+    # a heading that trailed off in two dots, visible at the top of a section
+    "/מחירון-מזגנים/": [
+        ("טורנדו ועוד..", "טורנדו ועוד"),
+    ],
     "/טכנאי-מזגנים-באלעד/": [
         ("התקנת מזגן בגן יבנה", "התקנת מזגן באלעד"),
         ("מחירון התקנת מזגנים בגן יבנה", "מחירון התקנת מזגנים באלעד"),
@@ -315,6 +319,11 @@ PRICE_ALIGNMENTS = {
         # two sizes the compressor page prices. Says which size it means.
         (r"<td>החלפת מדחס</td><td>" + _rng("1,200", "2,500"),
          "<td>החלפת מדחס (עילי עד 1.5 כ\"ס)</td><td>900-1,200"),
+    ],
+    # Typos that came over with the WordPress migration and are visible on
+    # the page. Found by a QA pass over the rendered text, not by the build.
+    "/מזגן-רועש/": [
+        (r"מרעיש \.יחידה חיצונית", "מרעיש מיחידה חיצונית"),
     ],
     "/ניקוי-מזגן-2/": [
         _after("ניקוי מזגן בקיטור ללא הרטבת הקיר.", "400", "550", "250 – 450"),
@@ -719,6 +728,33 @@ def apply(page):
             for l in b["links"]:
                 l["text"] = fix_text(l["text"], path)
 
+    return page
+
+
+# A heading that the migration brought over twice. The first one keeps its
+# section; the second sits directly above the next heading with nothing of its
+# own under it, so a reader sees the same line twice on one page.
+DUPLICATE_HEADINGS = {
+    "/התקנת-מזגן-vrf/": ["התקנת מזגן VRF - לא משחק ילדים, אבל שווה את המאמץ"],
+}
+
+
+def drop_duplicate_headings(page):
+    """Keep the first of a repeated heading and drop the later ones."""
+    spec = DUPLICATE_HEADINGS.get(page["path"])
+    if not spec:
+        return page
+    seen, kept = set(), []
+    for b in page["blocks"]:
+        if b.get("type") == "heading":
+            t = (b.get("text") or "").strip()
+            if t in spec:
+                if t in seen:
+                    _log(page["path"], "כותרת כפולה הוסרה", t[:90], "(הוסרה)")
+                    continue
+                seen.add(t)
+        kept.append(b)
+    page["blocks"] = kept
     return page
 
 

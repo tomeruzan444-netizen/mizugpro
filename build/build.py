@@ -58,6 +58,7 @@ manifest = json.load(open(_manifest_path, encoding="utf-8")) if os.path.exists(_
 
 # editorial pass: spelling, punctuation and logical fixes on the migrated copy
 pages = [content_fixes.apply(p) for p in pages]
+pages = [content_fixes.drop_duplicate_headings(p) for p in pages]
 # a price alignment that matches nothing ships the wrong price while looking
 # like it was handled, so the build refuses to continue with a dead rule
 _price_rules = content_fixes.check_rules_fired()
