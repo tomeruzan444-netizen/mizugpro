@@ -161,24 +161,174 @@ def fix_schema(node, path):
 # scope, not a contradiction. Change GAS_FILL_RANGE to reprice in one place.
 GAS_FILL_RANGE = "450 – 650"
 
+# Every alignment rule has to land somewhere. The rule that repriced gas on
+# /מזגן-לא-מחמם/ never ran for months because a second entry with the same
+# dict key silently replaced it, and nobody noticed: a price alignment that
+# matches nothing looks exactly like a price alignment that worked. So each
+# pattern records itself when it actually changes text, and the build fails
+# on any rule that never fired.
+RULES_FIRED = set()
+
+
+def _n(digits):
+    """One number as the source may write it: 1200 here, 1,200 there."""
+    d = digits.replace(",", "")
+    out = ""
+    for i, ch in enumerate(d):
+        left = len(d) - i
+        if out and left % 3 == 0:
+            out += ",?"
+        out += ch
+    return out
+
+
+def _rng(lo, hi):
+    """A price range as it may be written in the source: the dash is a
+    hyphen on one page and an en-dash on the next, the spaces around it come
+    and go, and the thousands comma is optional. This copy came over from
+    WordPress by hand, so none of that is consistent."""
+    return r"%s\s*[-–—]\s*%s" % (_n(lo), _n(hi))
+
+
+# 750 – 1200 and 750 – 1,200 are the same price written two ways, and on two
+# pages side by side they read as two price lists. Narrowly scoped on purpose:
+# only a range that sits immediately before ש"ח or the end of its cell, so
+# BTU figures, wattages and years are never touched.
+_PRICE_RANGE_CELL = re.compile(
+    r"(?<![\d,])(\d{1,2}),?(\d{3})(\s*[-–—]\s*)(?:(\d{1,2}),?(\d{3})|(\d{3}))"
+    r"(?=\s*(?:ש\"ח|₪|</td>))")
+_PRICE_TAIL = re.compile(
+    r"([-–—]\s*)(?<![\d,])(\d{1,2}),?(\d{3})(?=\s*(?:ש\"ח|₪|</td>))")
+
+
+def _thousands(html):
+    """Write every price range in a table cell with the thousands comma."""
+    def one(m):
+        lo = "%s,%s" % (m.group(1), m.group(2))
+        hi = ("%s,%s" % (m.group(4), m.group(5))) if m.group(4) else m.group(6)
+        return lo + m.group(3) + hi
+    out = _PRICE_RANGE_CELL.sub(one, html)
+    return _PRICE_TAIL.sub(lambda m: "%s%s,%s" % (m.group(1), m.group(2),
+                                                  m.group(3)), out)
+
+
+def _after(snippet, lo, hi, new):
+    """Align the price in the table cell that follows `snippet`.
+
+    The anchor is the text that ends the row's first cell, not the tag
+    structure around it: the same kind of row is written four different ways
+    in this content, with the label inside <b>, split by a link, or in a
+    bare <td>. The gap may not cross a row boundary, so a rule can never
+    reach into the next row and reprice something else.
+    """
+    return (r"(%s(?:(?!</tr>).){0,90}?</td>\s*<td>\s*)%s"
+            % (re.escape(snippet), _rng(lo, hi)), r"\g<1>" + new)
+
 PRICE_ALIGNMENTS = {
+    # ------------------------------------------------------------------
+    # Offered to every page. The site carried two price lists for the same
+    # job: the main /מחירון-מזגנים/ and 24 city pages priced installation
+    # at roughly half of it, in rows whose wording is identical word for
+    # word. The canonical table in CONTENT-GUIDE.md decides, as the guide
+    # says it does, and the owner confirmed the direction on 27.11.2026.
+    # ------------------------------------------------------------------
+    "*": [
+        # התקנת עילי 1 כ"ס: 450-600 on 24 city pages -> canonical 750-1,200.
+        # Anchored on the last words of the cell, because on some pages a
+        # link splits the sentence in the middle.
+        _after("הכי זול.", "450", "600", "750 – 1,200"),
+        _after("התקנת מזגן עילי 1 כוח סוס", "450", "550", "750 – 1,200"),
+        # התקנת מפוצל בין שני חדרים: 500-750 -> canonical 800-1,450
+        _after("עלות התקנת מזגן מפוצל בין שני חדרים צמודים.",
+               "500", "750", "800 – 1,450"),
+        # התקנת רצפתי עד 4 כ"ס: 450-600 -> canonical 750-1,100
+        _after("עד 4 כוח סוס", "450", "600", "750 – 1,100"),
+        # the same floor-standing row, 750-1,200 on two pages and 450-600 on
+        # two others. The canonical row for it is 750-1,100.
+        _after("התאמה וחציבה כולל הנחת מנוע ליד החלון",
+               "450", "600", "750 – 1,100"),
+        _after("התאמה וחציבה כולל הנחת מנוע ליד החלון",
+               "750", "1200", "750 – 1,100"),
+        # ניקוי מיני מרכזי: a 500-2,400 "range" is not a price. 600-750 is
+        # what the two cleaning pages say, and what the owner chose.
+        _after("כולל לפעמים חציבה מה שמעלה את המחיר",
+               "500", "2,400", "600 – 750"),
+        # two drain rows on the same page, 300-550 and 250-550, for what a
+        # reader reads as one job
+        _after("מחיר ניקוי תעלת ניקוז", "250", "550", "300 – 550"),
+        # "החלפת יחידה חיצונית" at 300-450 beside the same headline at
+        # 750-850 elsewhere. The row is labour only, as its own description
+        # says, so the heading is what gets corrected here, not the price.
+        (r"<b>מחיר החלפת יחידה חיצונית במזגן</b></p><p>התקנה רק של יחידה חיצונית</p>",
+         "<b>מחיר התקנת יחידה חיצונית בלבד</b></p><p>עבודת ההתקנה בלבד, "
+         "ללא היחידה עצמה</p>"),
+        # the same outdoor-unit job, priced twice on one page
+        _after("החלפת יחידה חיצונית במזגן מחיר.", "700", "3000", "750 – 850"),
+        # a replacement priced below the plain removal it contains
+        _after("לא כולל המזגן החדש כמובן.", "500", "750", "800 – 1,300"),
+    ],
+
     "/תיקון-מזגנים/": [
         (r"(מילוי גז מזגנים חדש</p></td><td>)350 – 550", r"\g<1>" + GAS_FILL_RANGE),
+        _after("למזגן 1 כוח סוס", "280", "400", "450 – 750"),
+        _after("כולל העינית עצמה.", "350", "600", "250 – 450"),
+        # The row is the deep clean with disinfection, a real tier above the
+        # 250-450 steam clean, so the price stays and the heading stops
+        # asking the same question /ניקוי-מזגן-2/ answers with 250-450.
+        (r"<b>מה המחיר של <a href=\"/ניקוי-מזגן-2/\">ניקוי מזגן</a> עילי\?</b>",
+         "<b>מה המחיר של <a href=\"/ניקוי-מזגן-2/\">ניקוי מזגן</a> עילי "
+         "עמוק עם חיטוי?</b>"),
+        _after("המחיר משתנה לפי גודל המזגן.", "300", "400", "250 – 400"),
+        # the compressor authority on this site is /החלפת-מדחס-במזגן/
+        _after("המחיר כולל את המדחס והוא למזגן מיני מרכזי.",
+               "2,700", "4,050", "2,900 – 4,500"),
+    ],
+    "/ריח-רע-מהמזגן/": [
+        # one tier table, two prices that disagreed with the rest of the site
+        (r"(<td>ניקוי בסיסי מקצועי</td><td>[^<]*</td><td>)" + _rng("250", "400"),
+         r"\g<1>250 – 450"),
+        (r"(<td>ניקוי עמוק</td><td>[^<]*</td><td>)" + _rng("400", "800"),
+         r"\g<1>400 – 550"),
     ],
     "/מזגן-אלקטרה-1-כס/": [
         (r"המחירים כוללים מע", "המחירים אינם כוללים מע"),
     ],
+    # Both of these used to be separate entries under the same key, so the
+    # second one quietly replaced the first and the gas price never moved.
     "/מזגן-לא-מחמם/": [
-        (r"(<td>מילוי גז</td><td>)500-700", r"\g<1>450-650"),
+        (r"(<td>מילוי גז</td><td>)" + _rng("500", "700"), r"\g<1>450-650"),
+        (r"(<td>החלפת קבל/מגען</td><td>)" + _rng("400", "550"), r"\g<1>450-750"),
+        # priced at 3,000-4,500 and noted "כולל גז חדש", so this is a
+        # replacement, not the 250-550 repair the compressor page prices
+        (r"<td>תיקון מדחס</td><td>" + _rng("3,000", "4,500"),
+         "<td>החלפת מדחס (מיני מרכזי)</td><td>2,900-4,500"),
+        (r"טווחים ממוצעים \(כולל מע\"מ\)", 'טווחים ממוצעים (ללא מע"מ)'),
     ],
     "/מזגן-מטפטף/": [
         (r"(<strong>מילוי גז:</strong>\s*)400-1000", r"\g<1>450-650"),
     ],
-    "/מזגן-לא-מחמם/": [
-        (r"טווחים ממוצעים \(כולל מע\"מ\)", 'טווחים ממוצעים (ללא מע"מ)'),
-    ],
     "/המזגן-לא-מקרר/": [
         (r"(<td>בדיקה ומילוי גז</td><td>)250-350", r"\g<1>450-650"),
+        (r"(<td>ניקוי מעבה חיצוני</td><td>)" + _rng("200", "300"),
+         r"\g<1>300-650"),
+        # "החלפת מדחס" with no size, at a price that matched neither of the
+        # two sizes the compressor page prices. Says which size it means.
+        (r"<td>החלפת מדחס</td><td>" + _rng("1,200", "2,500"),
+         "<td>החלפת מדחס (עילי עד 1.5 כ\"ס)</td><td>900-1,200"),
+    ],
+    "/ניקוי-מזגן-2/": [
+        _after("ניקוי מזגן בקיטור ללא הרטבת הקיר.", "400", "550", "250 – 450"),
+        _after("פעולה די פשוטה של פתיחת סתימה.", "250", "450", "300 – 550"),
+    ],
+    "/פירוק-מזגן/": [
+        _after("מה המחיר של פירוק מזגן ישן?", "250", "450", "250 – 400"),
+    ],
+    "/מזגן-2-5-כוח-סוס/": [
+        _after("התקנה סטנדרטית", "800", "1200", "750-1,200"),
+    ],
+    "/תיקון-מזגן-מיני-מרכזי/": [
+        _after("המחיר כולל את מחירי הרכיבים וגם את העבודה עצמה.",
+               "2,700", "4,500", "2,900 – 4,500"),
     ],
 }
 
@@ -512,24 +662,39 @@ def apply(page):
         if t == "price_range":
             fix_price_range(b, path)
 
-        # per-page price alignment and date refresh, on the rendered text
+        # per-page price alignment and date refresh, on the rendered text.
+        # A rule under "*" is offered to every page and lands only where its
+        # own row exists, because the same price row is repeated verbatim on
+        # dozens of city pages and listing each path would go stale the next
+        # time a page is added.
         for table, label in ((PRICE_ALIGNMENTS, "יישור מחיר סותר"),
                              (DATE_FIXES, "תאריך מתיישן"),
                              (COPY_REWRITES, "ניסוח שלא היה צריך לעלות")):
-            for pattern, repl in table.get(path, []):
+            for pattern, repl in table.get(path, []) + table.get("*", []):
                 for key in ("html",):
                     if isinstance(b.get(key), str):
                         new = re.sub(pattern, repl, b[key])
                         if new != b[key]:
                             _log(path, label, b[key][:150], new[:150])
                             b[key] = new
+                            RULES_FIRED.add(pattern)
                 if t == "faq":
                     for item in b["items"]:
-                        item["a"] = re.sub(pattern, repl, item["a"])
+                        new = re.sub(pattern, repl, item["a"])
+                        if new != item["a"]:
+                            item["a"] = new
+                            RULES_FIRED.add(pattern)
 
         for key in ("html",):
             if isinstance(b.get(key), str):
                 b[key] = fix_html(b[key], path)
+        # after the alignments, so a price this file just wrote is formatted
+        # the same way as every price it left alone
+        if t == "table" and isinstance(b.get("html"), str):
+            new = _thousands(b["html"])
+            if new != b["html"]:
+                _log(path, "פסיק אלפים במחיר", b["html"][:150], new[:150])
+                b["html"] = new
         if t == "heading":
             b["text"] = fix_text(b["text"], path)
             # copy-paste leftovers naming the wrong city — run last, so the
@@ -555,3 +720,24 @@ def apply(page):
                 l["text"] = fix_text(l["text"], path)
 
     return page
+
+
+def check_rules_fired():
+    """Fail the build on any price alignment that never changed a thing.
+
+    A rule that matches nothing is the failure mode this file has already
+    had once: the entry is there, the reviewer sees it, and the wrong price
+    still ships. Called from build.py after every page has been through
+    apply(), so "never fired" means never, not just not yet.
+    """
+    dead = []
+    for scope, rules in PRICE_ALIGNMENTS.items():
+        for pattern, _repl in rules:
+            if pattern not in RULES_FIRED:
+                dead.append((scope, pattern[:110]))
+    if dead:
+        lines = ["content_fixes: %d price alignment(s) matched nothing:"
+                 % len(dead)]
+        lines += ["    [%s] %s" % (s, p) for s, p in dead]
+        raise SystemExit("\n".join(lines))
+    return len(RULES_FIRED)

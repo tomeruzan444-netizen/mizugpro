@@ -22,6 +22,8 @@ import inbound_links  # noqa: E402
 import price_first  # noqa: E402
 import gsc_answers  # noqa: E402
 import gsc_phrases  # noqa: E402
+import gsc_round3  # noqa: E402
+import gsc_round4  # noqa: E402
 import blog_sections  # noqa: E402
 import dashes  # noqa: E402
 
@@ -56,6 +58,9 @@ manifest = json.load(open(_manifest_path, encoding="utf-8")) if os.path.exists(_
 
 # editorial pass: spelling, punctuation and logical fixes on the migrated copy
 pages = [content_fixes.apply(p) for p in pages]
+# a price alignment that matches nothing ships the wrong price while looking
+# like it was handled, so the build refuses to continue with a dead rule
+_price_rules = content_fixes.check_rules_fired()
 # after the corrections and before the tables are normalised: the
 # inserts add blocks, and tables.apply has to see the final set
 pages = [phrase_inserts.apply(p) for p in pages]
@@ -65,6 +70,10 @@ pages = [inbound_links.apply(p) for p in pages]
 # Search Console questions that belong in a page's own FAQ go in here, on the
 # page dict, so the FAQPage schema built from these blocks carries them too
 pages = [gsc_phrases.apply_faq(p) for p in pages]
+# the third export, same mechanism: questions to the FAQ, prose further down
+pages = [gsc_round3.apply_faq(p) for p in pages]
+# the fourth export, same mechanism
+pages = [gsc_round4.apply_faq(p) for p in pages]
 # the blog listing came over flat; sections are appended to it from one place
 pages = [blog_sections.apply(p) for p in pages]
 _tables_touched = tables.apply(pages)
@@ -974,6 +983,8 @@ def main():
         # final order, or an answer meant to sit under the price table stays
         # behind where the table used to be
         model["body"] = gsc_phrases.apply(model["body"], p["path"])
+        model["body"] = gsc_round3.apply(model["body"], p["path"])
+        model["body"] = gsc_round4.apply(model["body"], p["path"])
         model["body"] = vat_note.add(model["body"], p["path"])
         model["sidebar"] = sidebar_groups.sidebar_for(p["path"])
         model["related"] = RELATED.get(p["path"])
@@ -1106,6 +1117,8 @@ def main():
     print("dashes flattened:", dash_count, "in", dash_files, "files")
     print("search-question answers:", len(gsc_answers.CHANGES))
     print("search-phrase additions:", len(gsc_phrases.CHANGES))
+    print("round-3 phrase additions:", len(gsc_round3.CHANGES))
+    print("round-4 phrase additions:", len(gsc_round4.CHANGES))
     print("blog sections added:", len(blog_sections.CHANGES))
     print("price tables moved up:", len(price_first.CHANGES))
     print("tables normalised:", _tables_touched)
