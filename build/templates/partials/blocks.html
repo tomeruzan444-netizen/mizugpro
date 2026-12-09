@@ -43,7 +43,7 @@
   {%- elif b.type == 'figure' %}
 <figure class="cityphoto">
 <img src="{{ b.src }}"{% if b.srcset %} srcset="{{ b.srcset }}" sizes="(max-width: 600px) 100vw, 760px"{% endif %} alt="{{ b.alt|e }}" width="{{ b.width }}" height="{{ b.height }}" loading="lazy" decoding="async">
-<figcaption>{{ b.caption }}<span class="cityphoto__credit">צילום: <a href="{{ b.source }}" rel="nofollow noopener" target="_blank"><bdi>{{ b.author }}</bdi></a>, {% if b.license_url %}<a href="{{ b.license_url }}" rel="license nofollow noopener" target="_blank"><bdi>{{ b.license }}</bdi></a>{% else %}{{ b.license }}{% endif %}, דרך ויקישיתוף</span></figcaption>
+<figcaption>{{ b.caption }}<span class="cityphoto__credit">צילום: <bdi>{{ b.author }}</bdi>, {% if b.license_url %}<a href="{{ b.license_url }}" rel="license nofollow noopener" target="_blank"><bdi>{{ b.license }}</bdi></a>{% else %}{{ b.license }}{% endif %}, דרך ויקישיתוף</span></figcaption>
 </figure>
 
   {%- elif b.type == 'faq' %}
