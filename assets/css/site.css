@@ -593,6 +593,11 @@ button { font: inherit; }
 .prose ol { padding-inline-start: 1.4rem; }
 .prose ol > li::marker { color: var(--blue-600); font-weight: 800; }
 .prose img { border-radius: var(--r-lg); box-shadow: var(--sh-2); margin: var(--sp-5) 0; }
+.prose .cityphoto { margin: var(--sp-6) 0; }
+.prose .cityphoto img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0; border-bottom: 4px solid var(--gold-500); }
+.prose .cityphoto figcaption { margin-top: var(--sp-3); font-size: .95rem; color: var(--ink-2); line-height: 1.6; }
+.prose .cityphoto__credit { display: block; font-size: .8rem; color: var(--body); }
+.prose .cityphoto__credit a { font-weight: 400; text-decoration-thickness: 1px; text-decoration-color: currentColor; color: inherit; }
 .prose blockquote {
   margin: var(--sp-5) 0; padding: var(--sp-5); background: var(--blue-50);
   border-inline-start: 5px solid var(--blue-500); border-radius: var(--r-md);

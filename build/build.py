@@ -26,6 +26,7 @@ import gsc_round3  # noqa: E402
 import gsc_round4  # noqa: E402
 import blog_sections  # noqa: E402
 import dashes  # noqa: E402
+import city_images  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -987,6 +988,9 @@ def main():
         model["body"] = gsc_round3.apply(model["body"], p["path"])
         model["body"] = gsc_round4.apply(model["body"], p["path"])
         model["body"] = vat_note.add(model["body"], p["path"])
+        # last, so it lands against the final section order
+        model["body"] = city_images.add(model["body"], p["path"],
+                                        lambda f: "/assets/img/" + f, img_dims)
         model["sidebar"] = sidebar_groups.sidebar_for(p["path"])
         model["related"] = RELATED.get(p["path"])
         model["related_label"] = RELATED_LABEL.get(p["path"])
