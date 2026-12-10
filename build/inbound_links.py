@@ -236,7 +236,24 @@ LINKS = {
   ("אל תאפסו את המזגן שוב ושוב",
    ' ואם היחידה נכבית מעצמה בלי להבהב בכלל, שווה למדוד כמה זמן היא מחזיקה עד '
    'שזה קורה: <a href="/מזגן-נכבה-לבד/">מזגן נכבה לבד</a> מסביר מה כל חלון '
-   'זמן אומר, וגם איזה כיבוי החוברת מגדירה כתקין.')],
+   'זמן אומר, וגם איזה כיבוי החוברת מגדירה כתקין.'),
+  # ---- מזגן לא נדלק ------------------------------------------------------
+  # the paragraph tells the reader to stand in front of the unit and count;
+  # a unit with no light at all has nothing to count, and that is the other page
+  ("לכן הדבר הראשון לעשות",
+   ' ואם אין שום נורה דולקת והיחידה לא מגיבה לשלט בכלל, אין מה לספור: '
+   '<a href="/מזגן-לא-נדלק/">מזגן לא נדלק</a> מתחיל מהמפסק בלוח, מהשלט '
+   'ומהמפסק הידני שמתחת לפאנל.')],
+
+ # The hub /תקלות-וקודי-שגיאה-במזגנים/ is a queue candidate but sits at 1,098
+ # of its 1,100 words, so any sentence there fails overlong_new_pages. The
+ # short-circuit page is migrated, has no ceiling, and its reader is the one
+ # most likely to be looking at a unit that is simply dead rather than shorted.
+ "/קצר-במזגן/": [(
+  "תיקון קצר במזגן דורש ידע וניסיון מקצועיים",
+  ' ולא כל מזגן שלא נדלק עבר קצר: אם לא היה ריח שרוף והמפסק בלוח למעלה, '
+  'שווה לעבור קודם על הבדיקות בעמוד <a href="/מזגן-לא-נדלק/">מזגן לא '
+  'נדלק</a>, שרובן לא דורשות כלים.')],
 }
 
 _TAGS = re.compile(r"<[^>]+>")
