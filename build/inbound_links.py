@@ -112,7 +112,16 @@ LINKS = {
    ' במזגן עילי של אלקטרה שווה לבדוק לפני הקריאה אם האחריות של היצרן עוד '
    'בתוקף, כי תיקון אצל גורם חיצוני עלול לבטל אותה: '
    '<a href="/תיקון-מזגני-אלקטרה/">תיקון מזגני אלקטרה</a> מסביר מתי היא '
-   '12 חודשים בלבד ומתי היא מורחבת.')],
+   '12 חודשים בלבד ומתי היא מורחבת.'),
+  # ---- תיקון מזגני תדיראן ---------------------------------------------
+  # the mini-central paragraph: Tadiran's own warranty guide gives its
+  # mini-central and VRF systems three years, so a young system may still
+  # belong to Tadiran's service centre and not to us
+  ("מזגנים מיני מרכזיים",
+   ' במערכת מיני מרכזית של תדיראן שווה לבדוק קודם את גיל המערכת: לפי מדריך '
+   'האחריות של תדיראן היא מכוסה שלוש שנים, ו'
+   '<a href="/תיקון-מזגני-תדיראן/">תיקון מזגני תדיראן</a> מפרט מה צריך כדי '
+   'שהאחריות הזאת תחול.')],
 
  # ---- פרדסיה -------------------------------------------------------------
  # both relations are on the record: Kfar Yona borders it to the north and
@@ -221,6 +230,17 @@ LINKS = {
  # ceiling, and whether a manufacturer publishes its manuals is a real
  # criterion for choosing one. It is appended to the paragraph about Tadiran's
  # service network, which is the same subject.
+ # ---- תיקון מזגני תדיראן ------------------------------------------------
+ # the paragraph warns against resetting a code again and again; a reader
+ # whose unit is still under Tadiran's warranty should be sending that code
+ # to Tadiran, and the 60-day registration decides whether it is. The page
+ # is an article at 837 of 900 words, so the sentence is kept short.
+ "/קודי-שגיאה-מזגן-תדיראן/": [(
+  "אני מבין את ההיגיון",
+  ' ואם המזגן נקנה בשנים האחרונות, קוד חוזר הולך קודם למוקד של תדיראן: '
+  '<a href="/תיקון-מזגני-תדיראן/">תיקון מזגני תדיראן</a> מסביר מתי האחריות '
+  'עוד חלה.')],
+
  "/איזה-מזגן-הכי-טוב/": [(
   "מערך השירות של תדיראן נחשב לאחד הטובים בענף",
   ' נקודה שפחות מדברים עליה: תדיראן גם מעלה את חוברות ההפעלה שלה לאינטרנט '
