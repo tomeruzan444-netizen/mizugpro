@@ -121,7 +121,14 @@ LINKS = {
    ' במערכת מיני מרכזית של תדיראן שווה לבדוק קודם את גיל המערכת: לפי מדריך '
    'האחריות של תדיראן היא מכוסה שלוש שנים, ו'
    '<a href="/תיקון-מזגני-תדיראן/">תיקון מזגני תדיראן</a> מפרט מה צריך כדי '
-   'שהאחריות הזאת תחול.')],
+   'שהאחריות הזאת תחול.'),
+  # ---- שלט מזגן לא עובד -----------------------------------------------
+  # wall units are the ones run from a handheld remote; a unit that ignores
+  # the remote is often not a repair at all, and that page sorts it out first
+  ("מזגנים עיליים (Split)",
+   ' ובמזגן עילי שלא מגיב לשלט כדאי לבדוק קודם את השלט עצמו: '
+   '<a href="/שלט-מזגן-לא-עובד/">שלט מזגן לא עובד</a> מפריד בין סוללות, '
+   'נעילה ותאורה בחדר לבין מקלט ביחידה, שרק הוא דורש ביקור.')],
 
  # ---- פרדסיה -------------------------------------------------------------
  # both relations are on the record: Kfar Yona borders it to the north and
@@ -264,6 +271,16 @@ LINKS = {
    ' ואם אין שום נורה דולקת והיחידה לא מגיבה לשלט בכלל, אין מה לספור: '
    '<a href="/מזגן-לא-נדלק/">מזגן לא נדלק</a> מתחיל מהמפסק בלוח, מהשלט '
    'ומהמפסק הידני שמתחת לפאנל.')],
+
+ # ---- שלט מזגן לא עובד ---------------------------------------------------
+ # the remote paragraph covers batteries, lock and line of sight in one pass;
+ # the new page goes further into the room and the receiver. The article is
+ # at 853 of 900 words, so the sentence is kept short.
+ "/מזגן-לא-נדלק/": [(
+  "חוברות ALPHA ו-ALPHA PRO מבקשות",
+  ' ואם המסך של השלט דולק והמזגן עדיין לא קולט, '
+  '<a href="/שלט-מזגן-לא-עובד/">שלט מזגן לא עובד</a> עובר על התאורה בחדר '
+  'ועל המקלט.')],
 
  # The hub /תקלות-וקודי-שגיאה-במזגנים/ is a queue candidate but sits at 1,098
  # of its 1,100 words, so any sentence there fails overlong_new_pages. The
