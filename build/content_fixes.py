@@ -364,6 +364,12 @@ DATE_FIXES = {
 
 # Titles that were copied from another page and never rewritten.
 META_OVERRIDES = {
+    # 284 impressions at position 6.9 with no clicks: the old snippet gave no
+    # price, which is what this query wants. Figures are the page's own table.
+    "/פירוק-מזגן/": {
+        "meta_title": 'פירוק מזגן ב-250-400 ש"ח | עילי, מרכזי ורצפתי | מיזוג פרו',
+        "meta_description": 'פירוק מזגן ישן ב-250 עד 400 ש"ח לפני מע"מ, ורצפתי כולל פינוי ב-300 עד 500 ש"ח. החלפת מזגן ישן בחדש מתומחרת כעבודה אחת. חייגו 033820923.',
+    },
     "/טכנאי-מזגנים-גבעתיים/": {
         "meta_title": "טכנאי מזגנים בגבעתיים | תיקון והתקנה עם מחירון",
     },

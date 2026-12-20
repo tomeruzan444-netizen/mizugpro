@@ -278,10 +278,48 @@ EXCLUDE_FROM_RELATED = {"/", "/thank-you/", "/צרו-קשר/", "/אודות/", "
 RELATED_COUNT = 6
 
 
+# A hub and the pages under it link to each other, so the hub collects the
+# cluster's authority and each child sits one click from its siblings. Pages
+# in a cluster leave the rotation; the rest keep it.
+CLUSTERS = {
+    "/התקנת-מזגנים/": ("התקנה לפי סוג ולפי הספק", [
+        "/התקנת-מזגן-עילי/", "/התקנת-מזגן-מיני-מרכזי/", "/התקנת-מזגן-נסתר/",
+        "/התקנת-מזגן-vrf/", "/התקנת-מזגן-בממד/", "/מזגן-רצפתי/", "/מזגן-חלון/",
+        "/מזגן-חצי-כוח-סוס/", "/התקנת-מזגן-1-כוח-סוס/", "/התקנת-מזגן-1-25-כוח-סוס/",
+        "/מזגן-1-5-כוח-סוס/", "/התקנת-מזגן-2-כוח-סוס/", "/מזגן-2-5-כוח-סוס/",
+        "/התקנת-מזגן-3-כוח-סוס/", "/מזגן-3-5-כוח-סוס/", "/התקנת-מזגן-5-כוח-סוס/",
+        "/פירוק-מזגן/", "/אחריות-על-התקנת-מזגן/"]),
+    "/תיקון-מזגנים/": ("תקלות, קודי שגיאה ותיקונים", [
+        "/המזגן-לא-מקרר/", "/מזגן-לא-מחמם/", "/מזגן-לא-נדלק/", "/מזגן-נכבה-לבד/",
+        "/מזגן-מטפטף/", "/מזגן-רועש/", "/מזגן-מהבהב/", "/קצר-במזגן/",
+        "/שלט-מזגן-לא-עובד/", "/צינור-ניקוז-למזגן/", "/מילוי-גז-למזגן/",
+        "/החלפת-מדחס-במזגן/", "/החלפת-מאיץ-במזגן/", "/החלפת-מנוע-למזגן/",
+        "/החלפת-עינית-למזגן/", "/תיקון-מזגן-מיני-מרכזי/", "/תיקון-מזגני-אלקטרה/",
+        "/תיקון-מזגני-תדיראן/", "/תקלות-וקודי-שגיאה-במזגנים/",
+        "/קודי-שגיאה-מזגן-אלקטרה/", "/קודי-שגיאה-מזגן-תדיראן/"]),
+    "/ניקוי-מזגן-2/": ("ניקוי לפי סוג ובעיה", [
+        "/ניקוי-מיני-מרכזי/", "/ניקוי-מזגן-מעובש-מידע-ומחירים/",
+        "/ריח-רע-מהמזגן/"]),
+}
+SIBLINGS_SHOWN = 8
+
+
+def _link(q):
+    return {"href": q["path"],
+            "text": (q.get("h1") or q["meta_title"]).split("–")[0]
+                    .split(" - ")[0].strip()}
+
+
 def build_related():
+    by_path = {q["path"]: q for q in pages}
+    clustered = {}
+    for hub, (_, kids) in CLUSTERS.items():
+        clustered[hub] = hub
+        for k in kids:
+            clustered[k] = hub
     cities, services = [], []
     for q in pages:
-        if q["path"] in EXCLUDE_FROM_RELATED:
+        if q["path"] in EXCLUDE_FROM_RELATED or q["path"] in clustered:
             continue
         (cities if q["path"].startswith(("/טכנאי-מזגנים-", "/ניקוי-מזגנים-"))
          else services).append(q)
@@ -295,6 +333,18 @@ def build_related():
                                             .split(" - ")[0].strip()}
                                   for r in picks]
             labels[q["path"]] = label
+    for hub, (label, kids) in CLUSTERS.items():
+        kids = [k for k in kids if k in by_path]
+        if hub not in by_path:
+            continue
+        related[hub] = [_link(by_path[k]) for k in kids]
+        labels[hub] = label
+        hub_title = by_path[hub].get("h1") or by_path[hub]["meta_title"]
+        for i, k in enumerate(kids):
+            others = kids[i + 1:] + kids[:i]
+            related[k] = ([_link(by_path[hub])] +
+                          [_link(by_path[o]) for o in others[:SIBLINGS_SHOWN - 1]])
+            labels[k] = "עוד בנושא " + hub_title.split("|")[0].split("–")[0].strip()
     return related, labels
 
 
@@ -558,6 +608,11 @@ def schema_strings(p, crumbs, body=None):
         doc = json.loads(json.dumps(doc))  # deep copy
         if FIX_ORG_SCHEMA and isinstance(doc.get("@graph"), list):
             doc["@graph"] = [fix_org(n) for n in doc["@graph"]]
+        # The homepage is the business's front door, not an article: the
+        # inherited Article node told Google to read it as one.
+        if p["path"] == "/" and isinstance(doc.get("@graph"), list):
+            doc["@graph"] = [n for n in doc["@graph"]
+                             if not (isinstance(n, dict) and n.get("@type") == "Article")]
         # the inherited dateModified stopped moving at the migration; replace
         # it with the date this page's copy actually last changed
         for node in (doc.get("@graph") or []):
