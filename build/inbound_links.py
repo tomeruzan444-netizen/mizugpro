@@ -128,7 +128,27 @@ LINKS = {
   ("מזגנים עיליים (Split)",
    ' ובמזגן עילי שלא מגיב לשלט כדאי לבדוק קודם את השלט עצמו: '
    '<a href="/שלט-מזגן-לא-עובד/">שלט מזגן לא עובד</a> מפריד בין סוללות, '
-   'נעילה ותאורה בחדר לבין מקלט ביחידה, שרק הוא דורש ביקור.')],
+   'נעילה ותאורה בחדר לבין מקלט ביחידה, שרק הוא דורש ביקור.'),
+  # ---- תיקון מזגני טורנדו ---------------------------------------------
+  # the VRF paragraph is about commercial buildings; Tornado's warranty terms
+  # exclude office and business use from the extra years, which is exactly
+  # the reader who lands on this paragraph
+  ("מזגני VRF",
+   '. במזגן טורנדו שמותקן במשרד כדאי לדעת שתקנון האחריות של טורנדו נותן את '
+   'השנים הנוספות רק לשימוש ביתי: '
+   '<a href="/תיקון-מזגני-טורנדו/">תיקון מזגני טורנדו</a> מפרט מה נשאר '
+   'מכוסה ומה לא.')],
+
+ # ---- תיקון מזגני טורנדו -------------------------------------------------
+ # the price list sells Tornado units with installation; the 30-day report
+ # and the authorised-seller rule decide how long that purchase is covered.
+ # Migrated page, no word ceiling.
+ "/מחירון-מזגנים/": [(
+  "מחירון קניית מזגן כולל התקנה",
+  ' מי שקונה מזגן טורנדו צריך לדווח על הרכישה לחברה תוך 30 יום ולקנות '
+  'ממשווק מורשה, אחרת האחריות מתקצרת לשנה: '
+  '<a href="/תיקון-מזגני-טורנדו/">תיקון מזגני טורנדו</a> מסביר את התנאים '
+  'לפי התקנון שלה.')],
 
  # ---- פרדסיה -------------------------------------------------------------
  # both relations are on the record: Kfar Yona borders it to the north and
