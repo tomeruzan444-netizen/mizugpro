@@ -137,7 +137,26 @@ LINKS = {
    '. במזגן טורנדו שמותקן במשרד כדאי לדעת שתקנון האחריות של טורנדו נותן את '
    'השנים הנוספות רק לשימוש ביתי: '
    '<a href="/תיקון-מזגני-טורנדו/">תיקון מזגני טורנדו</a> מפרט מה נשאר '
-   'מכוסה ומה לא.')],
+   'מכוסה ומה לא.'),
+  # ---- תיקון מזגני מיצובישי -------------------------------------------
+  # same VRF paragraph: both Mitsubishi importers run the first start-up of
+  # a large system themselves, so the reader here needs to know which one
+  ("מזגני VRF",
+   ' ובמערכת של מיצובישי צריך לבדוק קודם איזו מהשתיים היא, Electric או '
+   'Heavy, כי לכל אחת יבואן ותנאי אחריות אחרים: '
+   '<a href="/תיקון-מזגני-מיצובישי/">תיקון מזגני מיצובישי</a> מראה איך '
+   'מזהים את זה ממדבקת הדגם.')],
+
+ # ---- תיקון מזגני מיצובישי -----------------------------------------------
+ # the paragraph describing a ducted system; Mitsubishi sells two such lines
+ # (FDU and PEAD) through two importers, and both tie the warranty to an
+ # authorised installer. Migrated page, no word ceiling.
+ "/התקנת-מזגן-מיני-מרכזי/": [(
+  "המערכת מורכבת מיחידה חיצונית אחת המחוברת למספר מפזרי אוויר",
+  ' במיני מרכזי של מיצובישי הדגם מתחיל ב-FDU או ב-PEAD, לפי החברה שייצרה '
+  'אותו, ושני היבואנים מתנים את האחריות במתקין מורשה: '
+  '<a href="/תיקון-מזגני-מיצובישי/">תיקון מזגני מיצובישי</a> מפרט את '
+  'התנאים של כל אחד.')],
 
  # ---- תיקון מזגני טורנדו -------------------------------------------------
  # the price list sells Tornado units with installation; the 30-day report
