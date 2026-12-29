@@ -821,6 +821,12 @@
    "file": "dist/תיקון-מזגני-מיצובישי/index.html",
    "title": "תיקון מזגני מיצובישי: Electric או Heavy ולמי פונים",
    "blocks": 21
+  },
+  {
+   "path": "/קרח-על-המזגן/",
+   "file": "dist/קרח-על-המזגן/index.html",
+   "title": "קרח על המזגן: הפשרה בחורף או תקלה בקירור",
+   "blocks": 20
   }
  ],
  "broken_links": [],
