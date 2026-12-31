@@ -1,7 +1,7 @@
 {
- "commit": "35b9e024517f48d0faa3f7ffd5635b5bd60048d8",
- "short": "35b9e02",
- "built_at": "2026-12-31T07:12:51Z",
+ "commit": "023a00631bed7d57bf8b4a9cdf6f82323e77d549",
+ "short": "023a006",
+ "built_at": "2026-12-31T07:14:09Z",
  "pages": 139,
- "built_by": "local"
+ "built_by": "github-actions"
 }
