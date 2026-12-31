@@ -145,7 +145,15 @@ LINKS = {
    ' ובמערכת של מיצובישי צריך לבדוק קודם איזו מהשתיים היא, Electric או '
    'Heavy, כי לכל אחת יבואן ותנאי אחריות אחרים: '
    '<a href="/תיקון-מזגני-מיצובישי/">תיקון מזגני מיצובישי</a> מראה איך '
-   'מזהים את זה ממדבקת הדגם.')],
+   'מזהים את זה ממדבקת הדגם.'),
+  # ---- תיקון מזגני LG -------------------------------------------------
+  # the split paragraph names inverter units; LG gives its inverter
+  # compressor ten years, but only while no unauthorised technician has
+  # installed, moved or repaired the unit, which decides who should come
+  ("מזגנים עיליים (Split)",
+   ' במזגן עילי של LG כדאי לבדוק קודם את גיל המזגן, כי LG נותנת עשר שנות '
+   'אחריות על מדחס האינוורטר ומבטלת אותן אם טכנאי לא מורשה תיקן אותו: '
+   '<a href="/תיקון-מזגני-lg/">תיקון מזגני LG</a> מפרט את התנאים.')],
 
  # ---- תיקון מזגני מיצובישי -----------------------------------------------
  # the paragraph describing a ducted system; Mitsubishi sells two such lines
@@ -337,6 +345,16 @@ LINKS = {
   ' ולא כל מזגן שלא נדלק עבר קצר: אם לא היה ריח שרוף והמפסק בלוח למעלה, '
   'שווה לעבור קודם על הבדיקות בעמוד <a href="/מזגן-לא-נדלק/">מזגן לא '
   'נדלק</a>, שרובן לא דורשות כלים.')],
+ # ---- תיקון מזגני LG -----------------------------------------------------
+ # the paragraph on how an inverter compressor runs; LG's own warranty puts
+ # ten years on exactly that part. Migrated page, no word ceiling.
+ "/מזגן-אינוורטר-חסרונות-ויתרונות/": [(
+  "מזגן אינוורטר משתמש בטכנולוגיה חכמה",
+  ' LG, למשל, נותנת באתר הישראלי שלה עשר שנות אחריות על מדחס האינוורטר, '
+  'בתנאי שאף טכנאי לא מורשה לא פירק או תיקן את המזגן. מה עוד צריך כדי '
+  'שהאחריות הזאת תחול כתבנו בעמוד <a href="/תיקון-מזגני-lg/">תיקון מזגני '
+  'LG</a>.')],
+
  # ---- קרח על המזגן -------------------------------------------------------
  # The gas page is migrated (no word ceiling); its opening explanation of the
  # refrigerant circuit is where frozen coils come from. The second inbound link,
